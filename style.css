@@ -1030,25 +1030,27 @@ html.touch .dsp-desc { display: none; }
   display: flex;
   align-items: center;
   gap: 4px;
-  flex-wrap: wrap;
-  min-height: 18px;
-  /* exactly two chip rows (21px each + the 4px gap). A value between row
-     heights is what sliced the boss chip in half on late waves. */
-  max-height: 46px;
-  overflow: hidden;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
 }
 .wp-chip {
-  display: inline-flex; align-items: center; gap: 5px;
-  font-size: 12px; font-weight: 800;
-  background: rgba(255, 255, 255, 0.09);
+  display: inline-flex; align-items: center; gap: 4px;
+  flex: none;
+  white-space: nowrap;
+  font-size: 12px; font-weight: 500;
+  line-height: 1.35;
+  background: #253649;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
   padding: 2px 8px;
   color: var(--text);
-  font-variant-numeric: tabular-nums;
 }
-.wp-chip i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; box-shadow: inset 0 -1px 2px rgba(0,0,0,0.4); }
-.wp-chip.boss { color: #ffb3b3; border-color: rgba(229, 109, 119, 0.6); background: rgba(229, 109, 119, 0.16); }
+.wp-chip b { font: 500 0.9em ui-monospace, monospace; color: var(--dim); }
+.wp-chip i { width: 0.65em; height: 0.65em; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 18%); }
+.wp-chip.boss { color: var(--bad); border-color: var(--bad); background: transparent; }
 #send-wave { padding: 11px 10px; font-size: 16px; font-weight: 750; }
 #send-wave kbd { margin-left: 4px; }
 #cmd-row { display: flex; align-items: center; gap: 7px; }
@@ -2248,10 +2250,9 @@ h2 { margin-bottom: 18px; font-size: 26px; letter-spacing: 0.3px; }
   #command .hud-check .switch { transform: scale(1.7); transform-origin: center; }
   #command #wave-preview {
     grid-column: 1 / -1;
-    max-height: none;
-    align-content: flex-start;
-    padding: 0;
+    gap: 6px;
   }
+  #command .wp-chip { font-size: 19px; }
   #command #send-wave { grid-column: 1; margin: 0; }
   #command #cmd-row { grid-column: 2; flex: none; }
 
@@ -2430,4 +2431,127 @@ html.touch .btn.upg-mini { padding-left: 8px; }
   outline: 2px solid rgba(229, 109, 119, 0.75);
   outline-offset: -2px;
   background-image: linear-gradient(180deg, rgba(229, 109, 119, 0.14), rgba(229, 109, 119, 0.05));
+}
+
+/* Battle instruments share the deep blue of the water and a bright ice rim. */
+#hud-stats,
+#dock #palette,
+#dock #sidebar {
+  background: linear-gradient(160deg, #233e50, #152937 46%, #101e2c);
+  border-color: #45677a;
+  box-shadow: inset 0 1px 0 #afebff35, 0 3px 12px #06141e55;
+}
+#hud-stats { background: linear-gradient(155deg, #203d50f5, #0e202ff7); }
+#hud-stats .stat { border-left-color: #789eaf42; }
+#hud-stats .stat.lives svg { color: #ff9a95; }
+#hud-stats .stat.cash svg { color: #ffd68c; }
+#hud-stats .stat.lvlname { color: #bfd6e1; }
+#hud-wave { color: #dbf7ff; }
+#wave-bar { background: #526978; }
+#wave-bar i { background: linear-gradient(90deg, #59c9cb, #b6f8ea); }
+
+#dock #palette .slot:not(.locked) {
+  background: radial-gradient(ellipse at 48% 75%, color-mix(in srgb, var(--cls) 36%, #1e3746), #192e3e 79%);
+  border-color: color-mix(in srgb, var(--cls) 54%, #536776);
+  border-bottom-color: var(--cls);
+}
+#dock #palette .slot.armed {
+  border-color: #cefff7;
+  box-shadow: inset 0 0 0 2px #75e7dc, 0 0 0 1px #a3f6ed;
+}
+#dock #palette .slot.armed::after {
+  content: "";
+  position: absolute;
+  top: 0; right: 0;
+  width: 22%; aspect-ratio: 1;
+  background: #cefff7;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  pointer-events: none;
+}
+#sidebar #dock-hero, #sidebar #dock-powers {
+  background: linear-gradient(155deg, #284555, #1a2d3c);
+  border-color: #4d6978;
+}
+#command #send-wave:enabled {
+  color: #09313d;
+  background: linear-gradient(165deg, #d6fff5, #81dfdb 62%, #68c9d4);
+  border-color: #b2f3ed;
+  box-shadow: inset 0 1px 0 #f1fffb, inset 0 -2px 0 #38889780;
+}
+#command #send-wave:enabled:hover { background: linear-gradient(165deg, #edfff8, #9be8e3); }
+#command #send-wave:enabled kbd { color: #144954; border-color: #22637170; background: #ffffff42; }
+#command #send-wave:disabled {
+  background: #22394a;
+  color: #d4e9f1;
+  border-color: #466477;
+  opacity: 1;
+}
+
+
+/* Title screen: the colony on its home shore. */
+#overlay:has(#screen-menu.active) {
+  background: radial-gradient(ellipse at 30% 48%, #193c46, #101e29 57%, #0a121b);
+}
+#screen-menu {
+  width: min(1060px, calc(100% - 40px)); max-width: none; padding: 0;
+  border: 1px solid #44616a; border-radius: 14px; text-align: left;
+  background: #14252f; box-shadow: 0 22px 80px #061319a6;
+}
+#screen-menu.active { display: grid; grid-template-columns: 1.18fr 1fr; }
+.title-shore { position: relative; isolation: isolate; overflow: hidden; min-height: 435px; }
+#title-landscape { position: absolute; inset: 0; width: 100%; height: 100%; }
+.title-lettering { position: absolute; z-index: 1; left: 8%; right: 5%; top: 10%; }
+#screen-menu .subtitle { color: #a7e1dc; margin: 0 0 14px; font-size: 11px; letter-spacing: .17em; }
+#screen-menu h1 { -webkit-text-fill-color: currentColor; background: none; margin: 0; font-size: clamp(54px, 7.2vw, 91px); font-weight: 820; font-stretch: 84%;
+  letter-spacing: -.055em; line-height: .87; color: #fcf4dc; text-shadow: 0 3px 0 #13304170; }
+#screen-menu h1 span { display: block; }
+.title-squad { position: absolute; inset: 0; pointer-events: none; }
+.title-squad canvas { position: absolute; height: auto; }
+.title-squad canvas:nth-child(1) { width: 27%; left: 4%; bottom: 11%; transform: rotate(-5deg); }
+.title-squad canvas:nth-child(2) { width: 33%; left: 33%; bottom: 2%; z-index: 1; }
+.title-squad canvas:nth-child(3) { width: 29%; right: 3%; bottom: 11%; transform: rotate(4deg); }
+.title-actions { align-self: center; min-width: 0; padding: clamp(22px, 3.5vw, 45px); }
+.title-objective { margin: 0 0 14px; color: #eef7f4; font-size: clamp(15px, 1.25vw, 19px); line-height: 1.4; text-wrap: pretty; }
+#screen-menu .chip-row { justify-content: flex-start; gap: 7px; }
+#screen-menu .chip-row > div { margin: 0; color: #d2e1e2; background: #1b333d; border-color: #3c5660; }
+#screen-menu .rank-bar { width: 44px; }
+#screen-menu #btn-play {
+  width: 100%; max-width: none; display: flex; justify-content: space-between; margin: 18px 0 24px;
+  background: #a5ecdc; color: #102e35; border-color: #b9f5e6; border-radius: 6px;
+  font-size: 19px; font-weight: 720; line-height: 1.2; padding: 14px 19px;
+}
+#screen-menu #btn-play:hover { background: #c4f9e9; }
+#screen-menu .rule { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 11px; text-transform: uppercase; letter-spacing: .12em; }
+#screen-menu .rule__label { color: #a5c9ca; }
+#screen-menu .rule__line { flex: 1; border-top: 1px solid #37505a; }
+#screen-menu .menu-row { width: 100%; margin: 7px 0; gap: 7px; }
+#screen-menu .menu-row .btn { background: #203944; color: #e6efef; border: 1px solid #3d5862; border-radius: 5px; }
+#screen-menu .menu-row .btn:hover { background: #31515c; border-color: #81bbbe; }
+#screen-menu .title-settings { margin-top: 18px; border-top: 1px solid #38505b; }
+.title-settings summary { cursor: pointer; padding: 13px 0 4px; color: #c3d3d7; font-size: 13px; }
+#screen-menu .audio-panel, #screen-menu .menu-io { width: 100%; }
+#screen-menu .menu-io { flex-wrap: wrap; }
+#screen-menu .footnote { text-align: center; }
+@media (max-width: 690px) and (min-height: 470px) {
+  #screen-menu { width: min(460px, calc(100% - 22px)); max-height: calc(100dvh - 24px - var(--sat) - var(--sab)); }
+  #screen-menu.active { display: block; }
+  .title-shore { min-height: 0; height: clamp(168px, 31dvh, 260px); }
+  .title-lettering { left: 6%; top: 14%; }
+  #screen-menu .subtitle { font-size: 9px; margin-bottom: 11px; }
+  #screen-menu h1 { font-size: clamp(36px, 10vw, 54px); }
+  .title-squad { left: 38%; }
+  .title-actions { padding: 18px 20px; }
+  #screen-menu #btn-play { margin: 12px 0 15px; }
+}
+@media (max-height: 469px) and (orientation: landscape) {
+  #screen-menu { width: calc(100% - 20px); max-height: calc(100dvh - 14px - var(--sat) - var(--sab)); }
+  #screen-menu.active { grid-template-columns: .9fr 1.1fr; }
+  .title-shore { min-height: 250px; }
+  #screen-menu h1 { font-size: clamp(35px, 6.2vw, 58px); }
+  #screen-menu .subtitle { font-size: 9px; margin-bottom: 8px; }
+  .title-actions { padding: 14px 20px; }
+  .title-objective { margin-bottom: 8px; font-size: 14px; }
+  #screen-menu #btn-play { margin: 9px 0 12px; padding: 9px 14px; font-size: 16px; }
+  #screen-menu .menu-row .btn { padding: 8px 4px; }
+  #screen-menu .title-settings { margin-top: 9px; }
 }

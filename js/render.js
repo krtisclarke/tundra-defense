@@ -351,20 +351,32 @@
       else drawPathTextured(c, pts, th, rnd);
     }
 
-    // entrance arrows
+    // Trailheads start outside the board. Mark the first visible stretch.
     for (const pts of level.paths) {
-      const p = pathPoint(pts, 8);
+      const p = pathPoint(pts, 64);
       c.save();
       c.translate(p.x, p.y); c.rotate(p.ang);
-      c.fillStyle = 'rgba(205,70,70,0.85)';
-      c.beginPath(); c.moveTo(18, 0); c.lineTo(-6, -12); c.lineTo(-6, 12); c.closePath(); c.fill();
+      c.lineCap = 'round'; c.lineJoin = 'round';
+      c.beginPath();
+      for (const x of [-8, 4]) {
+        c.moveTo(x - 4, -8); c.lineTo(x + 3, 0); c.lineTo(x - 4, 8);
+      }
+      c.strokeStyle = '#fff6e9'; c.lineWidth = 6; c.stroke();
+      c.strokeStyle = '#94452f'; c.lineWidth = 3.2; c.stroke();
       c.restore();
     }
 
-    // home igloo
-    const pts0 = level.paths[0];
-    const end = pts0[pts0.length - 1];
-    drawIgloo(c, Math.min(G.W - 44, Math.max(44, end.x)), Math.min(G.H - 40, Math.max(40, end.y)), 36, true);
+    // Several trails can converge on the same colony entrance.
+    const homes = new Set();
+    for (const pts of level.paths) {
+      const end = pts[pts.length - 1];
+      const x = Math.min(G.W - 48, Math.max(48, end.x));
+      const y = Math.min(G.H - 40, Math.max(64, end.y));
+      const key = x + ',' + y;
+      if (homes.has(key)) continue;
+      homes.add(key);
+      drawColony(c, x, y);
+    }
 
     // blockers
     for (const b of level.blockers) {
@@ -1042,12 +1054,55 @@
   }
 
   /* ---------- igloo & blockers ---------- */
-  function drawIgloo(ctx, x, y, r, home) {
+  function drawColony(c, x, y) {
+    c.save();
+    c.translate(x, y);
+    c.fillStyle = 'rgba(35,58,85,0.23)';
+    c.beginPath(); c.ellipse(4, 6, 42, 10, 0, 0, TAU); c.fill();
+
+    // Curved courses follow the dome; clip their ends to its silhouette.
+    const ice = c.createLinearGradient(-22, -34, 18, 8);
+    ice.addColorStop(0, '#ffffff'); ice.addColorStop(0.48, '#e1f4fb'); ice.addColorStop(1, '#91bbd3');
+    c.beginPath(); c.arc(0, 0, 36, Math.PI, 0); c.closePath();
+    c.fillStyle = ice; c.fill();
+    c.strokeStyle = '#6e97b0'; c.lineWidth = 2; c.stroke();
+    c.save(); c.clip();
+    c.strokeStyle = '#a6c9d9'; c.lineWidth = 1.5; c.beginPath();
+    for (const top of [-26, -14]) {
+      c.moveTo(-36, top); c.quadraticCurveTo(0, top + 8, 36, top);
+    }
+    c.moveTo(-4, -36); c.lineTo(-7, -22);
+    c.moveTo(-20, -24); c.lineTo(-23, -11);
+    c.moveTo(12, -23); c.lineTo(15, -11);
+    c.moveTo(25, -12); c.lineTo(28, 0); c.stroke(); c.restore();
+
+    const light = c.createRadialGradient(0, 4, 0, 0, 4, 34);
+    light.addColorStop(0, 'rgba(255,197,99,0.73)'); light.addColorStop(1, 'rgba(255,203,117,0)');
+    c.fillStyle = light; c.beginPath(); c.ellipse(0, 4, 34, 10, 0, 0, TAU); c.fill();
+    c.beginPath(); c.arc(0, 2, 15, Math.PI, 0); c.closePath();
+    c.fillStyle = '#e7f4fb'; c.fill(); c.strokeStyle = '#81a8bd'; c.stroke();
+    const door = c.createLinearGradient(0, -9, 0, 2);
+    door.addColorStop(0, '#985727'); door.addColorStop(1, '#ffdc8c');
+    c.fillStyle = door; c.beginPath(); c.arc(0, 2, 10, Math.PI, 0); c.fill();
+
+    // The colony pennant and a chick distinguish home from ordinary igloos.
+    c.fillStyle = '#354d63'; c.fillRect(-2, -59, 3, 24);
+    c.fillStyle = '#267d89'; c.beginPath(); c.moveTo(1, -59);
+    c.quadraticCurveTo(10, -62, 22, -55); c.lineTo(14, -52); c.lineTo(21, -47);
+    c.quadraticCurveTo(10, -52, 1, -49); c.closePath(); c.fill();
+    c.translate(-23, 4);
+    c.fillStyle = '#344958'; c.beginPath(); c.ellipse(0, -2, 6, 8, -0.12, 0, TAU); c.fill();
+    c.fillStyle = '#eaf5f8'; c.beginPath(); c.ellipse(1, 0, 4, 4.5, 0, 0, TAU); c.fill();
+    c.fillStyle = '#f5af56'; c.beginPath(); c.moveTo(4, -7); c.lineTo(10, -5); c.lineTo(4, -4); c.fill();
+    c.restore();
+  }
+
+  function drawIgloo(ctx, x, y, r) {
     ctx.save();
     ctx.translate(x, y);
     ctx.fillStyle = 'rgba(25,42,62,0.16)';
     ctx.beginPath(); ctx.ellipse(r * 0.25, 4, r * 1.15, r * 0.36, 0, 0, TAU); ctx.fill();
-    ctx.fillStyle = home ? '#f4f9fd' : '#e8f0f7';
+    ctx.fillStyle = '#e8f0f7';
     ctx.beginPath(); ctx.arc(0, 0, r, Math.PI, 0); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = '#b9cbdc'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(0, 0, r, Math.PI, 0); ctx.stroke();
@@ -1055,11 +1110,6 @@
     ctx.beginPath(); ctx.arc(0, 0, r * 0.6, Math.PI, 0); ctx.stroke();
     ctx.fillStyle = '#4a5a6a';
     ctx.beginPath(); ctx.arc(0, 0, r * 0.32, Math.PI, 0); ctx.closePath(); ctx.fill();
-    if (home) {
-      ctx.fillStyle = '#e05252';
-      ctx.fillRect(-3, -r - 14, 3, 14);
-      ctx.beginPath(); ctx.moveTo(0, -r - 14); ctx.lineTo(16, -r - 10); ctx.lineTo(0, -r - 6); ctx.closePath(); ctx.fill();
-    }
     ctx.restore();
   }
 

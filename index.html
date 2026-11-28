@@ -116,37 +116,50 @@
 
   <div id="overlay">
     <div class="screen" id="screen-menu">
-      <div class="title-art">🐧</div>
-      <h1>Tundra Defense</h1>
-      <p class="subtitle">Penguins vs. Sea Lions</p>
-      <p class="blurb">The sea lion herds are marching on the colony. Recruit 20 penguin defenders across
-        four classes, hold the line across 30 battlefields in three campaign tiers — 30, 40 or 50
-        waves depending on your nerve — and keep every last chick safe.</p>
-      <div class="chip-row">
-        <div class="pebble-chip" title="Pebbles — win battles to earn them">🪨 <b class="js-pebbles">0</b> pebbles</div>
-        <div class="rank-chip" title="Every sea lion destroyed in a campaign wave is 1 XP; endless waves pay a quarter. Each rank recruits another penguin.">
-          <span class="js-rank">Rank 1</span>
-          <span class="rank-bar js-rank-bar"><i></i></span>
+      <section class="title-shore" aria-labelledby="menu-title">
+        <canvas id="title-landscape" width="960" height="800" aria-hidden="true"></canvas>
+        <div class="title-lettering">
+          <p class="subtitle">Penguins vs. Sea Lions</p>
+          <h1 id="menu-title">Tundra <span>Defense</span></h1>
         </div>
+        <div class="title-squad" aria-hidden="true">
+          <canvas data-defender="harpoon" width="320" height="320"></canvas>
+          <canvas data-defender="hero_frost" width="420" height="420"></canvas>
+          <canvas data-defender="aurora" width="320" height="320"></canvas>
+        </div>
+      </section>
+      <div class="title-actions">
+        <p class="title-objective">Recruit penguins and keep the sea lion herds away from the chicks.</p>
+        <div class="chip-row">
+          <div class="pebble-chip" title="Pebbles — win battles to earn them">🪨 <b class="js-pebbles">0</b> pebbles</div>
+          <div class="rank-chip" title="Every sea lion destroyed in a campaign wave is 1 XP; endless waves pay a quarter. Each rank recruits another penguin.">
+            <span class="js-rank">Rank 1</span>
+            <span class="rank-bar js-rank-bar"><i></i></span>
+          </div>
+        </div>
+        <button class="btn big primary" id="btn-play">Play <span aria-hidden="true">→</span></button>
+        <div class="rule"><span class="rule__label">Colony</span><span class="rule__line"></span></div>
+        <div class="menu-row">
+          <button class="btn" id="btn-heroes">⭐ Heroes</button>
+          <button class="btn" id="btn-shop">🪨 Boosts</button>
+          <button class="btn" id="btn-colony">🏛️ Colony</button>
+        </div>
+        <div class="menu-row">
+          <button class="btn" id="btn-guide">📖 Penguin Guide</button>
+          <button class="btn" id="btn-howto">❓ How to Play</button>
+        </div>
+        <details class="title-settings">
+          <summary>Sound &amp; saved progress</summary>
+          <div id="menu-audio"></div>
+          <div class="menu-io">
+            <button class="btn" id="btn-export">💾 Back Up Progress</button>
+            <button class="btn" id="btn-import">📂 Load Backup</button>
+          </div>
+          <input type="file" id="import-file" accept=".json,application/json" hidden />
+          <button class="btn big danger-ghost" id="btn-reset">Reset Progress</button>
+          <p class="footnote">Progress &amp; mid-match saves are stored in this browser.</p>
+        </details>
       </div>
-      <button class="btn big primary" id="btn-play">Play</button>
-      <div class="menu-row">
-        <button class="btn" id="btn-heroes">⭐ Heroes</button>
-        <button class="btn" id="btn-shop">🪨 Boosts</button>
-        <button class="btn" id="btn-colony">🏛️ Colony</button>
-      </div>
-      <div class="menu-row">
-        <button class="btn" id="btn-guide">📖 Penguin Guide</button>
-        <button class="btn" id="btn-howto">❓ How to Play</button>
-      </div>
-      <div id="menu-audio"></div>
-      <div class="menu-io">
-        <button class="btn" id="btn-export">💾 Back Up Progress</button>
-        <button class="btn" id="btn-import">📂 Load Backup</button>
-      </div>
-      <input type="file" id="import-file" accept=".json,application/json" hidden />
-      <button class="btn big danger-ghost" id="btn-reset">Reset Progress</button>
-      <p class="footnote">Progress &amp; mid-match saves are stored in this browser.</p>
     </div>
 
     <div class="screen" id="screen-levels">

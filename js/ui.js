@@ -1322,32 +1322,22 @@
     const spec = G.generateWave(g.levelIdx, w);
     const counts = new Map();
     for (const grp of spec.groups) counts.set(grp.type, (counts.get(grp.type) || 0) + grp.count);
-    /* Bosses first. The strip is two rows tall and late waves field more enemy
-       types than fit, so something has to be dropped — and the one chip you
-       must not lose is the one naming the boss. It used to sort last and got
-       sliced in half by the strip's clip. The wave number lives in the HUD at
-       the top of the screen, so it is not repeated here. */
-    const ordered = [...counts].sort((a, b) => (G.ENEMIES[b[0]].boss ? 1 : 0) - (G.ENEMIES[a[0]].boss ? 1 : 0));
+    // Put the enemies that change a player's build decision at the front of the strip.
+    function priority(type) {
+      const enemy = G.ENEMIES[type];
+      if (enemy.boss) return 3;
+      if (enemy.orca) return 2;
+      return enemy.stealth || enemy.armor || enemy.regen ? 1 : 0;
+    }
+    const ordered = [...counts].sort((a, b) => priority(b[0]) - priority(a[0]));
     let html = '';
     for (const [type, n] of ordered) {
       const e = G.ENEMIES[type];
-      html += e.boss
-        ? `<span class="wp-chip boss" title="${e.name} — boss">☠ ${e.name}${n > 1 ? ' ×' + n : ''}</span>`
-        : `<span class="wp-chip" title="${e.name}"><i style="background:${e.color}"></i>${n}</span>`;
+      const mark = e.boss ? '☠' : `<i aria-hidden="true" style="background:${e.color}"></i>`;
+      html += `<span class="wp-chip${e.boss ? ' boss' : ''}">${mark} ${e.name} <b>×${n}</b></span>`;
     }
     box.innerHTML = html;
-    /* Hide any chip that fell past the visible rows rather than letting the
-       clip cut one through the middle — a half-height chip reads as a
-       rendering fault, an absent one reads as "and some others". */
-    const top = box.getBoundingClientRect().top;
-    const limit = box.clientHeight + 1;
-    let hidden = 0;
-    for (const chip of box.children) {
-      chip.style.visibility = '';
-      if (chip.getBoundingClientRect().bottom - top > limit) { chip.style.visibility = 'hidden'; hidden++; }
-    }
-    if (hidden) box.title = `${hidden} more enemy type${hidden === 1 ? '' : 's'} in this wave`;
-    else box.removeAttribute('title');
+    box.scrollLeft = 0;
   }
 
   /* ---------- command dock: palette ---------- */
@@ -3188,6 +3178,65 @@
     step(dt, now);
   }
 
+  /* The title illustration is painted once. Its defenders share their art
+     with the battlefield so equipment and silhouettes match their recruits. */
+  function drawTitleShore() {
+    const canvas = $('#title-landscape');
+    const ctx = canvas.getContext('2d');
+    const sky = ctx.createLinearGradient(0, 0, 780, 680);
+    sky.addColorStop(0, '#102438');
+    sky.addColorStop(.6, '#174659');
+    sky.addColorStop(1, '#5c9b9d');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, 960, 800);
+    const shape = (color, points) => {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      points.forEach(([x,y], i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+      ctx.closePath();
+      ctx.fill();
+    };
+    // Translucent curtains following a single arc across the sky.
+    ctx.save();
+    ctx.translate(400, 25);
+    ctx.rotate(-.27);
+    for (let x = 0; x < 680; x += 4) {
+      const base = 125 + 52 * Math.sin(x / 115);
+      const glow = ctx.createLinearGradient(0, base - 205, 0, base);
+      glow.addColorStop(0, 'rgba(112,238,192,0)');
+      glow.addColorStop(.75, 'rgba(112,238,192,.11)');
+      glow.addColorStop(.91, 'rgba(134,239,194,.30)');
+      glow.addColorStop(1, 'rgba(112,238,192,0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(x, base - 205, 4, 205);
+    }
+    ctx.restore();
+    for (let i = 1; i < 115; i++) {
+      const x = (i * 347 + i * i * 17) % 960, y = (i * 127 + i * i * 7) % 425;
+      ctx.fillStyle = i % 5 ? '#aad1d4' : '#e1eeee';
+      ctx.fillRect(x, y, i % 5 ? 1.4 : 2.6, i % 5 ? 1.4 : 2.6);
+    }
+    ctx.fillStyle = '#f7e4b6';
+    ctx.beginPath(); ctx.arc(802, 167, 51, 0, Math.PI * 2); ctx.fill();
+    shape('#68929d', [[0,537],[113,423],[181,447],[310,317],[397,406],[474,372],[551,411],[708,250],[769,325],[817,298],[960,439],[960,560],[0,560]]);
+    shape('#b4d2d0', [[215,408],[310,317],[345,353],[329,349],[311,363],[298,350],[275,389],[264,377]]);
+    shape('#bad7d5', [[611,348],[708,250],[757,310],[734,301],[718,309],[699,281],[680,316],[667,311],[634,347]]);
+    shape('#356274', [[0,468],[98,458],[195,493],[321,478],[470,395],[552,435],[618,408],[710,452],[843,354],[960,403],[960,565],[0,565]]);
+    shape('#275565', [[0,495],[173,499],[303,510],[506,483],[713,495],[960,460],[960,645],[0,645]]);
+    for (let i = 0; i < 26; i++) {
+      const x = (i * 131) % 960, y = 504 + (i * 11) % 102;
+      ctx.fillStyle = i % 2 ? '#58909b' : '#447987'; ctx.fillRect(x, y, 20 + i % 6 * 14, 2);
+    }
+    shape('#a7cecf', [[0,552],[154,540],[249,556],[228,569],[427,582],[523,557],[733,565],[802,535],[960,537],[960,800],[0,800]]);
+    shape('#daebe4', [[0,622],[162,602],[280,610],[423,588],[602,606],[720,580],[960,590],[960,800],[0,800]]);
+    shape('#c0ded9', [[0,740],[200,689],[340,683],[208,698],[491,680],[663,694],[845,655],[960,659],[960,800],[0,800]]);
+    shape('#87b6bc', [[0,773],[208,735],[112,758],[296,751],[180,771],[0,791]]);
+    shape('#99c0c2', [[658,755],[813,730],[783,727],[960,696],[960,723]]);
+    for (const defender of document.querySelectorAll('.title-squad canvas')) {
+      G.drawTowerIcon(defender, defender.dataset.defender);
+    }
+  }
+
   /* ---------- boot ---------- */
   UI.init = function () {
     if (IS_TOUCH) document.documentElement.classList.add('touch');
@@ -3212,6 +3261,7 @@
     new ResizeObserver(fitPanels).observe($('#sidebar'));
 
     buildMainMenu();
+    drawTitleShore();
     buildAudioPanel($('#menu-audio'));
     buildAudioPanel($('#pause-audio'));
     applyAudioSettings();
